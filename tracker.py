@@ -58,7 +58,7 @@ def load_expenses():
     expenses = []
 
     try:
-        with open("expenses.csv", "r") as file:
+        with open("expenses.csv", "r", encoding="utf-8") as file:
             for line in file:
                 line = line.strip()
 
@@ -79,6 +79,9 @@ def load_expenses():
                         "category": parts[2].strip().lower()
                     }
 
+                    if expense["item"] == "" or expense["category"] == "":
+                        continue
+
                     expenses.append(expense)
 
                 except ValueError:
@@ -94,7 +97,7 @@ def load_expenses():
 
 def save_expenses(expenses):
     """Save all expenses to expenses.csv."""
-    with open("expenses.csv", "w") as file:
+    with open("expenses.csv", "w", encoding="utf-8") as file:
         for expense in expenses:
             file.write(
                 f"{expense['item']},"
@@ -105,9 +108,24 @@ def save_expenses(expenses):
 
 def add_expense(expenses):
     """Ask for expense details and add them to the list."""
-    item = input("Item? ").strip().replace(",", "")
+
+    while True:
+        item = input("Item? ").strip().replace(",", "")
+
+        if item:
+            break
+
+        print("  Item cannot be blank. Please try again.")
+
     amount = ask_number("Amount? ")
-    category = input("Category? ").strip().lower()
+
+    while True:
+        category = input("Category? ").strip().lower()
+
+        if category:
+            break
+
+        print("  Category cannot be blank. Please try again.")
 
     expense = {
         "item": item,
@@ -119,6 +137,7 @@ def add_expense(expenses):
     save_expenses(expenses)
 
     print(f"  {size_message(amount)}")
+    print("  Expense saved successfully!")
 
 
 def show_expenses(expenses):
